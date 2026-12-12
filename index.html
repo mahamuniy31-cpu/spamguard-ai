@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPAMGUARD AI — AI-Powered Spam Email Classifier</title>
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #060916;
+      --panel: rgba(15, 23, 42, 0.72);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --purple: #7c3aed;
+      --blue: #3b82f6;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(124, 58, 237, 0.18), transparent 38%),
+        radial-gradient(circle at 88% 15%, rgba(59, 130, 246, 0.16), transparent 40%),
+        linear-gradient(180deg, #060916 0%, #0b1120 65%, #070b19 100%);
+      min-height: 100vh;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      min-height: 100vh;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+    aside {
+      background: linear-gradient(180deg, rgba(11, 17, 32, 0.96), rgba(7, 11, 25, 0.98));
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .brand img { width: 46px; height: 46px; border-radius: 12px; }
+    .brand-name { font-weight: 800; font-size: 1.08rem; letter-spacing: 0.03em; }
+    .brand-sub { font-size: 0.72rem; color: #a78bfa; font-weight: 600; }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 0.68rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #cbd5e1;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .nav-btn:hover { background: rgba(148, 163, 184, 0.1); color: #fff; }
+    .nav-btn.active {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.25), rgba(59, 130, 246, 0.22));
+      border-color: rgba(139, 92, 246, 0.45);
+      color: #fff;
+    }
+    .side-box {
+      border-top: 1px solid var(--border);
+      padding-top: 0.9rem;
+      font-size: 0.85rem;
+    }
+    .side-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; margin-bottom: 0.5rem; }
+    .radio-label { display: flex; align-items: center; gap: 0.5rem; margin: 0.4rem 0; cursor: pointer; color: #e2e8f0; }
+    .telemetry-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 0.7rem; }
+    .telemetry-item { background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border); border-radius: 10px; padding: 0.55rem 0.7rem; }
+    .telemetry-item small { color: var(--muted); display: block; font-size: 0.72rem; }
+    .telemetry-item strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+    main { padding: 1.75rem 2rem; max-width: 1260px; width: 100%; margin: 0 auto; }
+    .hero {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.22), rgba(37, 99, 235, 0.18) 55%, rgba(15, 23, 42, 0.85));
+      border: 1px solid rgba(139, 92, 246, 0.34);
+      border-radius: 18px;
+      padding: 1.5rem 1.8rem;
+      margin-bottom: 1.35rem;
+    }
+    .pill {
+      display: inline-block;
+      padding: 0.22rem 0.68rem;
+      border-radius: 9999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid rgba(139, 92, 246, 0.45);
+      background: rgba(124, 58, 237, 0.18);
+      color: #ddd6fe;
+      margin: 0 0.35rem 0.4rem 0;
+    }
+    .grad-h1 {
+      margin: 0.25rem 0 0 0;
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #e2e8f0 0%, #a78bfa 50%, #60a5fa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p { color: #cbd5e1; margin: 0.45rem 0 0 0; font-size: 0.95rem; max-width: 820px; line-height: 1.5; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.35rem; }
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kpi-card {
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.1rem 1.2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-bar { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--purple), var(--blue)); }
+    .kpi-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .kpi-value { font-size: 1.75rem; font-weight: 800; margin: 0.3rem 0 0.2rem 0; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.78rem; color: var(--muted); }
+    .card {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1.2rem;
+    }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+    label.field-label { display: block; font-size: 0.85rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.4rem; }
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 0.7rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.94rem;
+      margin-bottom: 0.9rem;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus { outline: none; border-color: var(--purple); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 0.9rem; }
+    .btn {
+      padding: 0.62rem 1.05rem;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(30, 41, 59, 0.85);
+      color: #f8fafc;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn:hover { border-color: rgba(167, 139, 250, 0.55); transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #7c3aed, #3b82f6);
+      border: none;
+    }
+    .result-spam {
+      background: linear-gradient(135deg, rgba(220, 38, 38, 0.22), rgba(127, 29, 29, 0.34));
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      border-radius: 16px;
+      padding: 1.25rem 1.4rem;
+    }
+    .result-ham {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.20), rgba(6, 78, 59, 0.34));
+      border: 1px solid rgba(52, 211, 153, 0.52);
+      border-radius: 16px;
+      padding: 1.25rem 1.4rem;
+    }
+    .token-spam, .token-ham {
+      display: inline-block;
+      padding: 0.26rem 0.62rem;
+      margin: 0.2rem;
+      border-radius: 9999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .token-spam { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(248, 113, 113, 0.45); color: #fecaca; }
+    .token-ham { background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(52, 211, 153, 0.45); color: #a7f3d0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 0.6rem 0.7rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; }
+    .hidden { display: none; }
+    .scope-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      margin-top: 0.8rem;
+    }
+    .cm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 0.6rem; }
+    .cm-cell { border-radius: 10px; padding: 0.9rem; text-align: center; font-weight: 800; font-size: 1.25rem; }
+    .cm-cell small { display: block; font-size: 0.72rem; font-weight: 600; color: #cbd5e1; margin-bottom: 0.25rem; }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand">
+      <img src="logo.png" alt="SPAMGUARD AI Logo" />
+      <div>
+        <div class="brand-name">SPAMGUARD AI</div>
+        <div class="brand-sub">CodeC Technologies Internship</div>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:0.3rem;">
+      <button class="nav-btn active" onclick="showPage('home', this)">Home Dashboard</button>
+      <button class="nav-btn" onclick="showPage('classifier', this)">Email Classifier</button>
+      <button class="nav-btn" onclick="showPage('bulk', this)">Bulk CSV Analysis</button>
+      <button class="nav-btn" onclick="showPage('performance', this)">Model Performance</button>
+      <button class="nav-btn" onclick="showPage('about', this)">About Project</button>
+    </div>
+
+    <div class="side-box">
+      <div class="side-title">Classification Model</div>
+      <label class="radio-label"><input type="radio" name="modelChoice" value="naive_bayes" checked onchange="syncModel(this.value)" /> Naive Bayes</label>
+      <label class="radio-label"><input type="radio" name="modelChoice" value="svm" onchange="syncModel(this.value)" /> Linear SVM</label>
+    </div>
+
+    <div class="side-box">
+      <div class="side-title">Session Telemetry</div>
+      <div class="telemetry-grid">
+        <div class="telemetry-item"><small>Analyzed</small><strong id="sideAnalyzed">0</strong></div>
+        <div class="telemetry-item"><small>Spam</small><strong id="sideSpam">0</strong></div>
+      </div>
+      <button class="btn" style="width:100%;" onclick="resetHistory()">Reset Session History</button>
+      <div class="scope-note">
+        <strong>Scope Notice:</strong> Analyzes email text content only. Does not verify sender identity, headers, URLs, or attachments.
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- PAGE 1: HOME -->
+    <section id="page-home">
+      <div class="hero">
+        <div>
+          <span class="pill">CodeC Technologies AI Internship</span>
+          <span class="pill">TF-IDF + Naive Bayes &amp; Linear SVM</span>
+          <span class="pill">Live Trained Weights</span>
+        </div>
+        <h1 class="grad-h1">SPAMGUARD AI</h1>
+        <p>Intelligent email text classification powered by trained Scikit-learn TF-IDF, Multinomial Naive Bayes, and Linear SVM models. Analyze individual emails with explainable token signals or classify CSV batches in seconds.</p>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-bar"></div><div class="kpi-label">Total Emails Analyzed</div><div class="kpi-value" id="kpiTotal">0</div><div class="kpi-sub">Current session activity</div></div>
+        <div class="kpi-card"><div class="kpi-bar" style="background:#ef4444;"></div><div class="kpi-label">Spam Detected</div><div class="kpi-value" style="color:#fca5a5;" id="kpiSpam">0</div><div class="kpi-sub">Flagged by ML classifier</div></div>
+        <div class="kpi-card"><div class="kpi-bar" style="background:#10b981;"></div><div class="kpi-label">Legitimate Emails</div><div class="kpi-value" style="color:#6ee7b7;" id="kpiLegit">0</div><div class="kpi-sub">Classified as Ham</div></div>
+        <div class="kpi-card"><div class="kpi-bar"></div><div class="kpi-label">Model Test Accuracy</div><div class="kpi-value" style="color:#c4b5fd;" id="kpiAcc">--</div><div class="kpi-sub" id="kpiAccSub">Loading metrics...</div></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Recent Predictions</h3>
+        <div id="historyContainer" style="color:var(--muted); font-size:0.9rem;">No predictions yet. Open <strong>Email Classifier</strong> or <strong>Bulk CSV Analysis</strong> to test messages.</div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: CLASSIFIER -->
+    <section id="page-classifier" class="hidden">
+      <div class="hero">
+        <h1 class="grad-h1" style="font-size:1.75rem;">Real-Time Email Classifier</h1>
+        <p>Paste an email subject and body below to classify it using trained TF-IDF features and your selected ML model.</p>
+      </div>
+      <div class="card">
+        <label class="field-label">Quick Sample Messages</label>
+        <div class="btn-row">
+          <button class="btn" onclick="loadSample('spam1')">Spam: Prize Claim</button>
+          <button class="btn" onclick="loadSample('spam2')">Spam: Bonus Alert</button>
+          <button class="btn" onclick="loadSample('ham1')">Legit: Work Sync</button>
+          <button class="btn" onclick="loadSample('ham2')">Legit: Casual Note</button>
+        </div>
+
+        <label class="field-label" for="emailSubject">Email Subject (Optional)</label>
+        <input type="text" id="emailSubject" placeholder="e.g. Urgent: Claim your free reward now!" />
+
+        <label class="field-label" for="emailBody">Email Message Body</label>
+        <textarea id="emailBody" rows="7" placeholder="Paste the full email body text here..."></textarea>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="runSingleClassify()">Analyze Email</button>
+          <button class="btn" onclick="clearClassifier()">Clear</button>
+        </div>
+        <div id="singleError" style="color:#fca5a5; font-size:0.9rem;"></div>
+      </div>
+
+      <div id="singleResultBox" class="hidden two-col"></div>
+    </section>
+
+    <!-- PAGE 3: BULK CSV -->
+    <section id="page-bulk" class="hidden">
+      <div class="hero">
+        <h1 class="grad-h1" style="font-size:1.75rem;">Bulk CSV Email Analysis</h1>
+        <p>Upload a CSV file containing email messages, pick the text column, classify every message, and download the labeled CSV.</p>
+      </div>
+      <div class="card">
+        <div class="btn-row" style="align-items:center;">
+          <input type="file" id="csvFileInput" accept=".csv" style="max-width:340px;" onchange="handleCsvUpload(event)" />
+          <button class="btn" onclick="loadSampleCsv()">Load Built-In Sample CSV (6 Messages)</button>
+        </div>
+        <div id="bulkControls" class="hidden">
+          <label class="field-label" for="bulkColSelect">Select Message Column</label>
+          <select id="bulkColSelect" style="max-width:340px;"></select>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runBulkClassify()">Classify Messages</button>
+            <button class="btn hidden" id="downloadCsvBtn" onclick="downloadBulkCsv()">Download Classified Results (CSV)</button>
+          </div>
+        </div>
+      </div>
+      <div id="bulkSummary" class="kpi-grid hidden"></div>
+      <div id="bulkTableCard" class="card hidden"></div>
+    </section>
+
+    <!-- PAGE 4: PERFORMANCE -->
+    <section id="page-performance" class="hidden">
+      <div class="hero">
+        <h1 class="grad-h1" style="font-size:1.75rem;">Model Evaluation &amp; Comparison</h1>
+        <p>Real held-out test-set metrics from the UCI SMS Spam Collection dataset (1,030 test messages). Zero fabricated scores.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">Naive Bayes vs. Linear SVM</h3>
+        <div id="perfTableContainer">Loading...</div>
+      </div>
+      <div class="two-col" id="cmContainer"></div>
+    </section>
+
+    <!-- PAGE 5: ABOUT -->
+    <section id="page-about" class="hidden">
+      <div class="hero">
+        <h1 class="grad-h1" style="font-size:1.75rem;">About SPAMGUARD AI</h1>
+        <p>Built for the <strong>CodeC Technologies AI Internship</strong> using Python, Scikit-learn, NLTK, TF-IDF, Multinomial Naive Bayes, Linear SVM, and Streamlit.</p>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3 style="margin-top:0;">Project Objectives &amp; Pipeline</h3>
+          <ul style="color:#cbd5e1; line-height:1.7; font-size:0.92rem;">
+            <li>Automatic ingestion &amp; deduplication of the UCI SMS Spam Collection (5,572 raw → 5,158 deduplicated → 5,146 modeled rows).</li>
+            <li>Consistent preprocessing: lowercasing, HTML/URL/email normalization, punctuation removal, stopword filtering, and normalization.</li>
+            <li>TF-IDF vectorization (5,000 unigram &amp; bigram features, sublinear TF).</li>
+            <li>Dual classifiers: Multinomial Naive Bayes (with probability confidence) and Linear SVM (with margin decision score).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0;">Scope &amp; Source Repository</h3>
+          <p style="color:#cbd5e1; font-size:0.92rem; line-height:1.6;">
+            SPAMGUARD AI analyzes email text content only and does not verify sender identity, DNS/SPF/DKIM headers, URLs, or attachments.
+          </p>
+          <p style="font-size:0.92rem;">
+            Full Streamlit application &amp; Python training code:<br />
+            <a href="https://github.com/mahamuniy31-cpu/spamguard-ai" target="_blank" style="color:#60a5fa;">https://github.com/mahamuniy31-cpu/spamguard-ai</a>
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+let BUNDLE = null;
+let TERM_INDEX = new Map();
+let STOPWORDS = new Set();
+let ACTIVE_MODEL = "naive_bayes";
+let SESSION = { total: 0, spam: 0, legit: 0, history: [] };
+let BULK_ROWS = [];
+let BULK_HEADERS = [];
+let BULK_CLASSIFIED = [];
+
+const SAMPLES = {
+  spam1: {
+    subject: "CONGRATULATIONS! You Won a $1,000 Gift Card",
+    body: "URGENT! Your mobile number has been selected as the grand prize winner of a FREE $1,000 shopping voucher! Claim your cash reward NOW by replying with your bank details or calling 09061701461 immediately. Offer expires in 15 minutes!"
+  },
+  spam2: {
+    subject: "Final Notice: Verify Your Account & Claim Bonus",
+    body: "WINNER!! As a valued customer you have been selected to receive a £900 bonus prize reward! Text CLAIM to 87121 now to unlock your free ringtone and guaranteed cash transfer. Standard network charges apply. T&Cs apply 18+."
+  },
+  ham1: {
+    subject: "Re: Weekly AI Internship Sync Tomorrow at 10 AM",
+    body: "Hi team, just a quick reminder that our sprint review meeting is scheduled for tomorrow morning at 10:00 AM. Please push your latest evaluation notebook updates before 9:30 AM so we can review the confusion matrix together. Thanks!"
+  },
+  ham2: {
+    subject: "Lunch plans after class",
+    body: "Hey, are you free around 1 pm after the lecture? I finished reviewing the notes you sent yesterday and wanted to grab coffee at the campus cafe before heading home."
+  }
+};
+
+async function init() {
+  const res = await fetch("vercel_weights.json");
+  BUNDLE = await res.json();
+  BUNDLE.terms.forEach((t, i) => TERM_INDEX.set(t, i));
+  STOPWORDS = new Set(BUNDLE.stopwords);
+  updateModelKpi();
+  renderPerformance();
+}
+
+function showPage(id, btn) {
+  document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
+  document.getElementById("page-" + id).classList.remove("hidden");
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+}
+
+function syncModel(val) {
+  ACTIVE_MODEL = val;
+  updateModelKpi();
+}
+
+function updateModelKpi() {
+  if (!BUNDLE || !BUNDLE.metrics || !BUNDLE.metrics.models) return;
+  const m = BUNDLE.metrics.models[ACTIVE_MODEL];
+  if (!m) return;
+  document.getElementById("kpiAcc").textContent = (m.accuracy * 100).toFixed(2) + "%";
+  const name = ACTIVE_MODEL === "naive_bayes" ? "Multinomial Naive Bayes" : "Linear SVM";
+  document.getElementById("kpiAccSub").textContent = `${name} • F1: ${(m.f1_score * 100).toFixed(2)}%`;
+}
+
+function preprocess(raw) {
+  if (!raw) return [];
+  let text = String(raw).toLowerCase();
+  text = text.replace(/<[^>]+>/g, " ");
+  text = text.replace(/https?:\/\/\S+|www\.\S+/g, " url ");
+  text = text.replace(/\b[\w.-]+@[\w.-]+\.\w+\b/g, " emailaddr ");
+  text = text.replace(/[^a-z\s]/g, " ");
+  return text.split(/\s+/).filter(tok => tok.length > 1 && !STOPWORDS.has(tok));
+}
+
+function vectorize(tokens) {
+  const counts = new Map();
+  for (let i = 0; i < tokens.length; i++) {
+    const u = tokens[i];
+    if (TERM_INDEX.has(u)) counts.set(TERM_INDEX.get(u), (counts.get(TERM_INDEX.get(u)) || 0) + 1);
+    if (i + 1 < tokens.length) {
+      const bi = u + " " + tokens[i + 1];
+      if (TERM_INDEX.has(bi)) counts.set(TERM_INDEX.get(bi), (counts.get(TERM_INDEX.get(bi)) || 0) + 1);
+    }
+  }
+  const vec = new Map();
+  let normSq = 0;
+  for (const [idx, tf] of counts.entries()) {
+    const val = (1 + Math.log(tf)) * BUNDLE.idf[idx];
+    vec.set(idx, val);
+    normSq += val * val;
+  }
+  const norm = Math.sqrt(normSq);
+  if (norm > 0) {
+    for (const [idx, val] of vec.entries()) vec.set(idx, val / norm);
+  }
+  return vec;
+}
+
+function classifyText(rawText, modelKey) {
+  const tokens = preprocess(rawText);
+  if (tokens.length === 0) return null;
+  const vec = vectorize(tokens);
+  const features = [];
+
+  if (modelKey === "naive_bayes") {
+    const nb = BUNDLE.naive_bayes;
+    let logHam = nb.class_log_prior[0];
+    let logSpam = nb.class_log_prior[1];
+    for (const [idx, w] of vec.entries()) {
+      logHam += w * nb.feature_log_prob_ham[idx];
+      logSpam += w * nb.feature_log_prob_spam[idx];
+      const impact = (nb.feature_log_prob_spam[idx] - nb.feature_log_prob_ham[idx]) * w;
+      features.push({ term: BUNDLE.terms[idx], impact });
+    }
+    const maxLog = Math.max(logHam, logSpam);
+    const pHam = Math.exp(logHam - maxLog);
+    const pSpam = Math.exp(logSpam - maxLog);
+    const spamProb = (pSpam / (pHam + pSpam)) * 100;
+    const isSpam = spamProb >= 50;
+    const conf = isSpam ? spamProb : 100 - spamProb;
+    features.sort((a, b) => Math.abs(b.impact) - Math.abs(a.impact));
+    return {
+      isSpam,
+      label: isSpam ? "SPAM DETECTED" : "LEGITIMATE EMAIL",
+      shortLabel: isSpam ? "SPAM" : "LEGITIMATE",
+      modelName: "Multinomial Naive Bayes",
+      scoreText: `${conf.toFixed(2)}% confidence`,
+      detailText: `Prediction Confidence: ${conf.toFixed(2)}% (Spam probability: ${spamProb.toFixed(2)}%)`,
+      tokenCount: tokens.length,
+      features: features.slice(0, 8),
+    };
+  } else {
+    const svm = BUNDLE.svm;
+    let score = svm.intercept;
+    for (const [idx, w] of vec.entries()) {
+      score += w * svm.coef[idx];
+      features.push({ term: BUNDLE.terms[idx], impact: svm.coef[idx] * w });
+    }
+    const isSpam = score >= 0;
+    features.sort((a, b) => Math.abs(b.impact) - Math.abs(a.impact));
+    return {
+      isSpam,
+      label: isSpam ? "SPAM DETECTED" : "LEGITIMATE EMAIL",
+      shortLabel: isSpam ? "SPAM" : "LEGITIMATE",
+      modelName: "Linear SVM (LinearSVC)",
+      scoreText: `${score >= 0 ? "+" : ""}${score.toFixed(4)} margin score`,
+      detailText: `Linear SVM Margin Score: ${score >= 0 ? "+" : ""}${score.toFixed(4)} (hyperplane distance; LinearSVC does not output native probabilities)`,
+      tokenCount: tokens.length,
+      features: features.slice(0, 8),
+    };
+  }
+}
+
+function loadSample(key) {
+  document.getElementById("emailSubject").value = SAMPLES[key].subject;
+  document.getElementById("emailBody").value = SAMPLES[key].body;
+  document.getElementById("singleError").textContent = "";
+}
+
+function clearClassifier() {
+  document.getElementById("emailSubject").value = "";
+  document.getElementById("emailBody").value = "";
+  document.getElementById("singleError").textContent = "";
+  document.getElementById("singleResultBox").classList.add("hidden");
+}
+
+function runSingleClassify() {
+  if (!BUNDLE) return;
+  const subj = document.getElementById("emailSubject").value.trim();
+  const body = document.getElementById("emailBody").value.trim();
+  const combined = `${subj} ${body}`.trim();
+  const errEl = document.getElementById("singleError");
+  if (!combined) {
+    errEl.textContent = "Please enter an email subject or message body before analyzing.";
+    return;
+  }
+  const res = classifyText(combined, ACTIVE_MODEL);
+  if (!res) {
+    errEl.textContent = "No analyzable text tokens remained after preprocessing.";
+    return;
+  }
+  errEl.textContent = "";
+
+  const box = document.getElementById("singleResultBox");
+  box.classList.remove("hidden");
+  const cls = res.isSpam ? "result-spam" : "result-ham";
+  const color = res.isSpam ? "#fca5a5" : "#6ee7b7";
+  const badges = res.features.map(f =>
+    `<span class="${f.impact >= 0 ? 'token-spam' : 'token-ham'}">${f.term} (${f.impact >= 0 ? '↑ SPAM' : '↓ LEGIT'}, ${f.impact >= 0 ? '+' : ''}${f.impact.toFixed(3)})</span>`
+  ).join("");
+
+  box.innerHTML = `
+    <div class="${cls}">
+      <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; color:#cbd5e1;">Classification Verdict &bull; ${res.modelName}</div>
+      <div style="font-size:1.55rem; font-weight:800; color:${color}; margin:0.3rem 0;">${res.label}</div>
+      <div style="font-size:0.96rem; color:#e2e8f0;">${res.detailText}</div>
+      <div style="font-size:0.82rem; color:#cbd5e1; margin-top:0.5rem;">Analyzed <strong>${res.tokenCount}</strong> normalized tokens.</div>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <h4 style="margin-top:0;">Key Influential Terms</h4>
+      <div>${badges || "<span style='color:var(--muted)'>No vocabulary matches found.</span>"}</div>
+    </div>
+  `;
+
+  SESSION.total += 1;
+  if (res.isSpam) SESSION.spam += 1; else SESSION.legit += 1;
+  SESSION.history.unshift({
+    time: new Date().toLocaleTimeString(),
+    model: res.modelName,
+    result: res.label,
+    score: res.scoreText,
+    preview: combined.slice(0, 80) + (combined.length > 80 ? "..." : "")
+  });
+  updateTelemetry();
+}
+
+function updateTelemetry() {
+  document.getElementById("sideAnalyzed").textContent = SESSION.total;
+  document.getElementById("sideSpam").textContent = SESSION.spam;
+  document.getElementById("kpiTotal").textContent = SESSION.total;
+  document.getElementById("kpiSpam").textContent = SESSION.spam;
+  document.getElementById("kpiLegit").textContent = SESSION.legit;
+
+  const container = document.getElementById("historyContainer");
+  if (SESSION.history.length === 0) {
+    container.innerHTML = "No predictions yet. Open <strong>Email Classifier</strong> or <strong>Bulk CSV Analysis</strong> to test messages.";
+    return;
+  }
+  const rows = SESSION.history.slice(0, 12).map(h =>
+    `<tr><td>${h.time}</td><td>${h.model}</td><td>${h.result}</td><td>${h.score}</td><td>${escapeHtml(h.preview)}</td></tr>`
+  ).join("");
+  container.innerHTML = `<table><thead><tr><th>Time</th><th>Model</th><th>Result</th><th>Confidence / Score</th><th>Preview</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function resetHistory() {
+  SESSION = { total: 0, spam: 0, legit: 0, history: [] };
+  updateTelemetry();
+}
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [], val = "", inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"') {
+      if (inQuotes && text[i + 1] === '"') { val += '"'; i++; }
+      else inQuotes = !inQuotes;
+    } else if (ch === ',' && !inQuotes) {
+      row.push(val); val = "";
+    } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(val); rows.push(row); row = []; val = "";
+    } else {
+      val += ch;
+    }
+  }
+  if (val.length > 0 || row.length > 0) { row.push(val); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim() !== ""));
+}
+
+function handleCsvUpload(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => setupBulkData(parseCsv(e.target.result));
+  reader.readAsText(file);
+}
+
+function loadSampleCsv() {
+  setupBulkData([
+    ["sender_note", "email_text"],
+    ["Marketing Promo", "URGENT! You have won a FREE $500 gift voucher! Click now and reply CLAIM to 80082."],
+    ["Team Lead", "Hi everyone, please review the updated sprint deliverables before Thursday's standup."],
+    ["Unknown Sweepstakes", "CONGRATULATIONS! Selected for £1000 cash reward. Call 09050000327 now to claim!"],
+    ["HR Department", "Your timesheet for this week has been approved. Let us know if you need any adjustments."],
+    ["Prize Notice", "Free entry in 2 a wkly comp to win FA Cup final tkts! Text FA to 87121 to receive entry."],
+    ["Friend", "Hey, are we still meeting at 6pm for dinner near the station?"]
+  ]);
+}
+
+function setupBulkData(parsed) {
+  if (parsed.length < 2) return;
+  BULK_HEADERS = parsed[0];
+  BULK_ROWS = parsed.slice(1);
+  const sel = document.getElementById("bulkColSelect");
+  sel.innerHTML = BULK_HEADERS.map((h, i) => `<option value="${i}">${escapeHtml(h)}</option>`).join("");
+  const preferred = ["message", "email_text", "text", "body", "email", "v2"];
+  const idx = BULK_HEADERS.findIndex(h => preferred.includes(h.trim().toLowerCase()));
+  if (idx >= 0) sel.value = String(idx);
+  document.getElementById("bulkControls").classList.remove("hidden");
+  document.getElementById("downloadCsvBtn").classList.add("hidden");
+}
+
+function runBulkClassify() {
+  if (!BUNDLE || BULK_ROWS.length === 0) return;
+  const colIdx = Number(document.getElementById("bulkColSelect").value);
+  let spam = 0, legit = 0;
+  BULK_CLASSIFIED = BULK_ROWS.map(r => {
+    const msg = r[colIdx] || "";
+    const res = classifyText(msg, ACTIVE_MODEL);
+    if (!res) return [...r, "UNANALYZED (EMPTY)", "N/A"];
+    if (res.isSpam) spam++; else legit++;
+    return [...r, res.shortLabel, res.scoreText];
+  });
+
+  const total = BULK_CLASSIFIED.length;
+  const rate = total ? ((spam / total) * 100).toFixed(1) : "0.0";
+  const sum = document.getElementById("bulkSummary");
+  sum.classList.remove("hidden");
+  sum.innerHTML = `
+    <div class="kpi-card"><div class="kpi-bar"></div><div class="kpi-label">Total Records</div><div class="kpi-value">${total}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:#ef4444;"></div><div class="kpi-label">Spam Detected</div><div class="kpi-value" style="color:#fca5a5;">${spam}</div></div>
+    <div class="kpi-card"><div class="kpi-bar" style="background:#10b981;"></div><div class="kpi-label">Legitimate Emails</div><div class="kpi-value" style="color:#6ee7b7;">${legit}</div></div>
+    <div class="kpi-card"><div class="kpi-bar"></div><div class="kpi-label">Spam Rate</div><div class="kpi-value" style="color:#c4b5fd;">${rate}%</div></div>
+  `;
+
+  const tbl = document.getElementById("bulkTableCard");
+  tbl.classList.remove("hidden");
+  const hdrs = [...BULK_HEADERS, "SPAMGUARD_Prediction", "SPAMGUARD_Score"];
+  tbl.innerHTML = `<table><thead><tr>${hdrs.map(h => `<th>${escapeHtml(h)}</th>`).join("")}</tr></thead><tbody>${
+    BULK_CLASSIFIED.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`).join("")
+  }</tbody></table>`;
+
+  document.getElementById("downloadCsvBtn").classList.remove("hidden");
+  SESSION.total += (spam + legit);
+  SESSION.spam += spam;
+  SESSION.legit += legit;
+  SESSION.history.unshift({
+    time: new Date().toLocaleTimeString(),
+    model: ACTIVE_MODEL === "naive_bayes" ? "Multinomial Naive Bayes" : "Linear SVM",
+    result: `${spam} SPAM / ${legit} LEGITIMATE`,
+    score: `${spam + legit} messages`,
+    preview: `Bulk CSV classification batch`
+  });
+  updateTelemetry();
+}
+
+function downloadBulkCsv() {
+  const hdrs = [...BULK_HEADERS, "SPAMGUARD_Prediction", "SPAMGUARD_Score"];
+  const lines = [hdrs, ...BULK_CLASSIFIED].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(","));
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "spamguard_classified_results.csv";
+  a.click();
+}
+
+function renderPerformance() {
+  const m = BUNDLE.metrics;
+  if (!m || !m.models) return;
+  const nb = m.models.naive_bayes;
+  const svm = m.models.svm;
+  document.getElementById("perfTableContainer").innerHTML = `
+    <table>
+      <thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-Score</th></tr></thead>
+      <tbody>
+        <tr><td>Multinomial Naive Bayes</td><td>${(nb.accuracy*100).toFixed(2)}%</td><td>${(nb.precision*100).toFixed(2)}%</td><td>${(nb.recall*100).toFixed(2)}%</td><td>${(nb.f1_score*100).toFixed(2)}%</td></tr>
+        <tr><td>Linear SVM (LinearSVC)</td><td>${(svm.accuracy*100).toFixed(2)}%</td><td>${(svm.precision*100).toFixed(2)}%</td><td>${(svm.recall*100).toFixed(2)}%</td><td>${(svm.f1_score*100).toFixed(2)}%</td></tr>
+      </tbody>
+    </table>
+  `;
+  const cmHtml = (title, cm, bgDiag, bgOff) => `
+    <div class="card">
+      <h4 style="margin-top:0;">${title} — Confusion Matrix</h4>
+      <div class="cm-grid">
+        <div class="cm-cell" style="background:${bgDiag};"><small>Actual Ham / Pred Ham</small>${cm[0][0]}</div>
+        <div class="cm-cell" style="background:${bgOff};"><small>Actual Ham / Pred Spam</small>${cm[0][1]}</div>
+        <div class="cm-cell" style="background:${bgOff};"><small>Actual Spam / Pred Ham</small>${cm[1][0]}</div>
+        <div class="cm-cell" style="background:${bgDiag};"><small>Actual Spam / Pred Spam</small>${cm[1][1]}</div>
+      </div>
+    </div>
+  `;
+  document.getElementById("cmContainer").innerHTML =
+    cmHtml("Multinomial Naive Bayes", nb.confusion_matrix, "rgba(124,58,237,0.45)", "rgba(30,41,59,0.9)") +
+    cmHtml("Linear SVM (LinearSVC)", svm.confusion_matrix, "rgba(59,130,246,0.45)", "rgba(30,41,59,0.9)");
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[s]));
+}
+
+init();
+</script>
+</body>
+</html>
