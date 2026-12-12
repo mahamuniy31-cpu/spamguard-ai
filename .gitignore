@@ -1,0 +1,31 @@
+# Python & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Streamlit secrets
+.streamlit/secrets.toml
+
+# Logs & temporary files
+*.log
+.pytest_cache/
+.coverage
+htmlcov/
+nltk_data/
+
+# Optional: keep trained models/data tracked for turnkey demo, or ignore temp uploads
+data/uploads/
+*.tmp

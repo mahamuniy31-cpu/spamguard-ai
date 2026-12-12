@@ -1,0 +1,127 @@
+{
+  "trained_at_utc": "2026-12-12T10:18:09.183245+00:00",
+  "dataset_stats": {
+    "raw_rows": 5572,
+    "missing_or_invalid_removed": 0,
+    "duplicates_removed": 414,
+    "clean_rows": 5158,
+    "spam_count": 642,
+    "ham_count": 4516,
+    "spam_ratio": 0.1245,
+    "source": "local_csv",
+    "dataset_path": "C:\\Users\\Yash\\OneDrive\\Documents\\antigravity health care hackthon\\spamguard-ai\\data\\dataset.csv",
+    "empty_after_preprocessing_removed": 12,
+    "modeled_rows": 5146
+  },
+  "split_info": {
+    "train_samples": 4116,
+    "test_samples": 1030,
+    "test_size": 0.2,
+    "random_state": 42,
+    "tfidf_vocab_size": 5000,
+    "ngram_range": [
+      1,
+      2
+    ],
+    "max_features": 5000
+  },
+  "models": {
+    "naive_bayes": {
+      "accuracy": 0.9777,
+      "precision": 0.9907,
+      "recall": 0.8281,
+      "f1_score": 0.9021,
+      "confusion_matrix": [
+        [
+          901,
+          1
+        ],
+        [
+          22,
+          106
+        ]
+      ],
+      "classification_report": {
+        "Legitimate (Ham)": {
+          "precision": 0.9761646803900325,
+          "recall": 0.9988913525498891,
+          "f1-score": 0.9873972602739726,
+          "support": 902.0
+        },
+        "Spam": {
+          "precision": 0.9906542056074766,
+          "recall": 0.828125,
+          "f1-score": 0.902127659574468,
+          "support": 128.0
+        },
+        "accuracy": 0.9776699029126213,
+        "macro avg": {
+          "precision": 0.9834094429987545,
+          "recall": 0.9135081762749446,
+          "f1-score": 0.9447624599242204,
+          "support": 1030.0
+        },
+        "weighted avg": {
+          "precision": 0.9779653204170548,
+          "recall": 0.9776699029126213,
+          "f1-score": 0.976800649701607,
+          "support": 1030.0
+        }
+      },
+      "classification_report_text": "                  precision    recall  f1-score   support\n\nLegitimate (Ham)       0.98      1.00      0.99       902\n            Spam       0.99      0.83      0.90       128\n\n        accuracy                           0.98      1030\n       macro avg       0.98      0.91      0.94      1030\n    weighted avg       0.98      0.98      0.98      1030\n",
+      "hyperparameters": {
+        "alpha": 0.5
+      },
+      "supports_probability": true
+    },
+    "svm": {
+      "accuracy": 0.9845,
+      "precision": 0.9667,
+      "recall": 0.9062,
+      "f1_score": 0.9355,
+      "confusion_matrix": [
+        [
+          898,
+          4
+        ],
+        [
+          12,
+          116
+        ]
+      ],
+      "classification_report": {
+        "Legitimate (Ham)": {
+          "precision": 0.9868131868131869,
+          "recall": 0.9955654101995566,
+          "f1-score": 0.9911699779249448,
+          "support": 902.0
+        },
+        "Spam": {
+          "precision": 0.9666666666666667,
+          "recall": 0.90625,
+          "f1-score": 0.9354838709677419,
+          "support": 128.0
+        },
+        "accuracy": 0.9844660194174757,
+        "macro avg": {
+          "precision": 0.9767399267399268,
+          "recall": 0.9509077050997783,
+          "f1-score": 0.9633269244463434,
+          "support": 1030.0
+        },
+        "weighted avg": {
+          "precision": 0.9843095415910951,
+          "recall": 0.9844660194174757,
+          "f1-score": 0.9842497626914283,
+          "support": 1030.0
+        }
+      },
+      "classification_report_text": "                  precision    recall  f1-score   support\n\nLegitimate (Ham)       0.99      1.00      0.99       902\n            Spam       0.97      0.91      0.94       128\n\n        accuracy                           0.98      1030\n       macro avg       0.98      0.95      0.96      1030\n    weighted avg       0.98      0.98      0.98      1030\n",
+      "hyperparameters": {
+        "C": 1.0,
+        "random_state": 42
+      },
+      "supports_probability": false
+    }
+  }
+}
